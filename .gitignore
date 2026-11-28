@@ -29,6 +29,7 @@ Thumbs.db
 *.manifest.json
 
 # Depuración
+debug/
 test/
 docs/
 _*/
