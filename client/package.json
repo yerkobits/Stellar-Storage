@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "description": "SDK y CLI criptográfico (AES-256-GCM + X25519) para Stellar_Storage",
   "main": "index.js",
+  "dependencies": {
+    "@stellar/stellar-sdk": "^12.0.0"
+  },
   "scripts": {
     "test": "node --test test.js"
   }

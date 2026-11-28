@@ -1,12 +1,49 @@
 #![no_std]
 
 use soroban_sdk::{
-    contract, contracterror, contractimpl, contracttype, symbol_short, token, Address, Bytes,
+    contract, contracterror, contractevent, contractimpl, contracttype, token, Address, Bytes,
     BytesN, Env, String,
 };
 
 /// Default timeout in ledgers before an unfulfilled escrow can be refunded (~24h at ~5s/ledger)
 pub const DEFAULT_RELEASE_TIMEOUT_LEDGERS: u32 = 17_280;
+
+// --- Contract Events ---
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct AssetRegistered {
+    pub asset_hash: BytesN<32>,
+    pub author: Address,
+    pub key_commitment: BytesN<32>,
+    pub price_xlm: i128,
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct AccessRequested {
+    pub asset_hash: BytesN<32>,
+    pub buyer: Address,
+    pub buyer_pubkey: BytesN<32>,
+    pub price_xlm: i128,
+    pub expiry_ledger: u32,
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct KeyReleased {
+    pub asset_hash: BytesN<32>,
+    pub buyer: Address,
+    pub wrapped_key: Bytes,
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct EscrowRefunded {
+    pub asset_hash: BytesN<32>,
+    pub buyer: Address,
+    pub amount: i128,
+}
 
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
@@ -126,10 +163,14 @@ impl StellarStorageContract {
         };
 
         env.storage().persistent().set(&key, &record);
-        env.events().publish(
-            (symbol_short!("asset_reg"), asset_hash),
-            (author, key_commitment, price_xlm),
-        );
+        
+        AssetRegistered {
+            asset_hash: asset_hash.clone(),
+            author: author.clone(),
+            key_commitment: key_commitment.clone(),
+            price_xlm,
+        }
+        .publish(&env);
 
         Ok(())
     }
@@ -227,10 +268,15 @@ impl StellarStorageContract {
         };
 
         env.storage().persistent().set(&access_key, &access);
-        env.events().publish(
-            (symbol_short!("acc_req"), asset_hash, buyer),
-            (buyer_pubkey, asset.price_xlm, expiry_ledger),
-        );
+        
+        AccessRequested {
+            asset_hash: asset_hash.clone(),
+            buyer: buyer.clone(),
+            buyer_pubkey: buyer_pubkey.clone(),
+            price_xlm: asset.price_xlm,
+            expiry_ledger,
+        }
+        .publish(&env);
 
         Ok(())
     }
@@ -289,10 +335,12 @@ impl StellarStorageContract {
         env.storage().persistent().set(&access_key, &access);
         env.storage().persistent().set(&asset_key, &asset);
 
-        env.events().publish(
-            (symbol_short!("key_rel"), asset_hash, buyer),
-            wrapped_key,
-        );
+        KeyReleased {
+            asset_hash: asset_hash.clone(),
+            buyer: buyer.clone(),
+            wrapped_key: wrapped_key.clone(),
+        }
+        .publish(&env);
 
         Ok(())
     }
@@ -338,10 +386,12 @@ impl StellarStorageContract {
         access.status = AccessStatus::Refunded;
         env.storage().persistent().set(&access_key, &access);
 
-        env.events().publish(
-            (symbol_short!("esc_ref"), asset_hash, buyer),
-            access.escrowed_xlm,
-        );
+        EscrowRefunded {
+            asset_hash: asset_hash.clone(),
+            buyer: buyer.clone(),
+            amount: access.escrowed_xlm,
+        }
+        .publish(&env);
 
         Ok(())
     }

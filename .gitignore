@@ -1,0 +1,29 @@
+# Rust
+target/
+**/*.rs.bk
+Cargo.lock
+
+# Node.js
+node_modules/
+dist/
+build/
+*.log
+.npm
+
+# IDEs
+.vscode/
+.idea/
+
+# Environment/Secrets
+.env
+.env.*
+! .env.example
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Test Artifacts (User should manage these consciously)
+*.decrypted
+*.stst
+*.manifest.json
