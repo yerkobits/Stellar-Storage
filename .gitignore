@@ -27,3 +27,8 @@ Thumbs.db
 *.decrypted
 *.stst
 *.manifest.json
+
+# Depuración
+test/
+docs/
+_*/
