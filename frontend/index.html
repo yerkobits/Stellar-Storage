@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stellar Storage | MVP</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --accent: #38bdf8;
+            --btn-hover: #0369a1;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+        h1 { color: var(--accent); margin-bottom: 0.5rem; }
+        p.subtitle { color: #94a3b8; margin-bottom: 2rem; font-size: 0.9rem; }
+        input {
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: var(--bg-color);
+            color: white;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+        button {
+            width: 100%;
+            padding: 1rem;
+            background: var(--accent);
+            color: #0f172a;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: background 0.2s;
+        }
+        button:hover { background: var(--btn-hover); color: white; }
+        #result {
+            margin-top: 2rem;
+            padding: 1rem;
+            border-radius: 8px;
+            background: #0f172a;
+            min-height: 50px;
+            word-break: break-all;
+            border: 1px solid #334155;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Stellar Storage</h1>
+        <p class="subtitle">Recuperación segura basada en Blockchain</p>
+        <input type="text" id="txHash" placeholder="Ingresa tu Hash de TX">
+        <button onclick="getKey()">Obtener Clave</button>
+        <p id="result">Esperando transacción...</p>
+    </div>
+
+    <script>
+        const API_BASE = "http://194.233.76.184:5000";
+
+        async function getKey() {
+            const txHash = document.getElementById('txHash').value;
+            const resDiv = document.getElementById('result');
+            
+            if(!txHash) {
+                resDiv.innerText = "Por favor, ingresa un hash válido.";
+                return;
+            }
+
+            resDiv.innerText = "Consultando red...";
+
+            try {
+                const res = await fetch(`${API_BASE}/api/get-key/${txHash}`);
+                const data = await res.json();
+                resDiv.innerText = data.status === 'success'
+                    ? `Clave: ${data.key}`
+                    : `Error: ${data.message}`;
+            } catch (error) {
+                resDiv.innerText = "Error de conexión con el servidor.";
+            }
+        }
+    </script>
+</body>
+</html>

@@ -8,7 +8,6 @@ crate-type = ["cdylib"]
 
 [dependencies]
 soroban-sdk = "30.0.0-rc.1"
-ed25519-dalek = { version = "2.2.0", default-features = false }
 
 [dev-dependencies]
 soroban-sdk = { version = "30.0.0-rc.1", features = ["testutils"] }

@@ -1,0 +1,102 @@
+import express from 'express';
+import fs from 'fs';
+import path from 'path';
+import cors from 'cors';
+import * as StellarSdk from '@stellar/stellar-sdk';
+import crypto from 'node:crypto';
+
+const app = express();
+const PORT = 5000;
+const KEY_DIR = path.join(process.cwd(), 'released_keys');
+const CURSOR_FILE = path.join(process.cwd(), 'last_cursor.txt');
+const MASTER_KEY = crypto.scryptSync('password-secreta-32-caracteres-!!', 'salt', 32);
+const ALGORITHM = 'aes-256-cbc';
+
+if (!fs.existsSync(KEY_DIR)) fs.mkdirSync(KEY_DIR);
+
+app.use(cors());
+app.use(express.json());
+
+// --- NUEVO: Servir archivos estáticos ---
+// Esto hace que lo que esté dentro de la carpeta 'frontend'
+// se sirva en la raíz del servidor (ej: /index.html)
+app.use(express.static('frontend'));
+
+const server = new StellarSdk.Horizon.Server('https://horizon-testnet.stellar.org');
+const accountId = 'GD5OKGOLHJVBYIRJAYWRNMJPRS5ZF5YZMBRNQYHVM6EE7WXLF3A6MIGF';
+
+// --- Crypto Helpers ---
+function encrypt(text) {
+    const iv = crypto.randomBytes(16);
+    const cipher = crypto.createCipheriv(ALGORITHM, MASTER_KEY, iv);
+    let encrypted = cipher.update(text, 'utf8', 'hex');
+    encrypted += cipher.final('hex');
+    return `${iv.toString('hex')}:${encrypted}`;
+}
+
+function decrypt(text) {
+    const [ivHex, encrypted] = text.split(':');
+    const iv = Buffer.from(ivHex, 'hex');
+    const decipher = crypto.createDecipheriv(ALGORITHM, MASTER_KEY, iv);
+    let decrypted = decipher.update(encrypted, 'hex', 'utf8');
+    decrypted += decipher.final('utf8');
+    return decrypted;
+}
+
+// --- Helpers ---
+function saveKey(txHash) {
+    const filePath = path.join(KEY_DIR, `${txHash}.key`);
+    if (!fs.existsSync(filePath)) {
+        const rawKey = `SECRET_KEY_FOR_${txHash}`;
+        const encryptedKey = encrypt(rawKey);
+        fs.writeFileSync(filePath, encryptedKey);
+    }
+}
+
+async function validateTransaction(txHash) {
+    try {
+        const ops = await server.operations().forTransaction(txHash).call();
+        return ops.records.some(op => op.type === 'payment' && op.to === accountId && op.asset_type === 'native');
+    } catch (err) {
+        return false;
+    }
+}
+
+function saveCursor(cursor) { fs.writeFileSync(CURSOR_FILE, cursor); }
+function getCursor() { return fs.existsSync(CURSOR_FILE) ? fs.readFileSync(CURSOR_FILE, 'utf8') : 'now'; }
+
+// --- Listener ---
+function startListening() {
+    server.payments().forAccount(accountId).cursor(getCursor()).stream({
+        onmessage: async (payment) => {
+            if (await validateTransaction(payment.transaction_hash)) {
+                saveKey(payment.transaction_hash);
+            }
+            saveCursor(payment.paging_token);
+        }
+    });
+}
+
+// --- Endpoints ---
+app.get('/api/get-key/:txHash', async (req, res) => {
+    const { txHash } = req.params;
+    const filePath = path.join(KEY_DIR, `${txHash}.key`);
+
+    if (fs.existsSync(filePath)) {
+        const encrypted = fs.readFileSync(filePath, 'utf8');
+        return res.json({ status: 'success', key: decrypt(encrypted) });
+    }
+
+    if (await validateTransaction(txHash)) {
+        saveKey(txHash);
+        const encrypted = fs.readFileSync(filePath, 'utf8');
+        return res.json({ status: 'success', key: decrypt(encrypted) });
+    }
+
+    return res.status(403).json({ status: 'error', message: 'Transacción no válida' });
+});
+
+app.listen(PORT, '0.0.0.0', () => { // Escuchar en todas las interfaces
+    console.log(`🚀 Stellar_Storage corriendo en http://194.233.76.184:${PORT}`);
+    startListening();
+});
