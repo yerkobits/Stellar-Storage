@@ -25,9 +25,10 @@ function verifySignedMessage(address, message, signatureHex, timestamp) {
 
 function signMessage(secret, message) {
   const kp = Keypair.fromSecret(secret);
+  const sigUint8 = kp.sign(Buffer.from(message, 'utf8'));
   return {
     address: kp.publicKey(),
-    signature: kp.sign(Buffer.from(message, 'utf8')).toString('hex'),
+    signature: Buffer.from(sigUint8).toString('hex'),
   };
 }
 

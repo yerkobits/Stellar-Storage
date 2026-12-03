@@ -1,8 +1,8 @@
 'use strict';
 
+const sdk = require('@stellar/stellar-sdk');
 const {
   Contract,
-  SorobanRpc,
   TransactionBuilder,
   Networks,
   BASE_FEE,
@@ -11,7 +11,13 @@ const {
   xdr,
   Address,
   scValToNative,
-} = require('@stellar/stellar-sdk');
+} = sdk;
+
+const SorobanServer = sdk.SorobanRpc?.Server || sdk.rpc?.Server;
+
+if (!SorobanServer) {
+  throw new Error('No se pudo encontrar SorobanRpc.Server ni rpc.Server en @stellar/stellar-sdk');
+}
 
 function bytesN32(hex) {
   const buf = Buffer.from(String(hex).replace(/^0x/, ''), 'hex');
@@ -26,13 +32,12 @@ function addressScVal(addr) {
 }
 
 function makeSoroban({ rpcUrl, networkPassphrase, contractId, simulationSecret }) {
-  const server = new SorobanRpc.Server(rpcUrl, {
+  const server = new SorobanServer(rpcUrl, {
     allowHttp: rpcUrl.startsWith('http://'),
   });
+
   const contract = new Contract(contractId);
-  const sourceKp = simulationSecret
-    ? Keypair.fromSecret(simulationSecret)
-    : Keypair.random();
+  const sourceKp = simulationSecret ? Keypair.fromSecret(simulationSecret) : Keypair.random();
 
   async function simulate(operation) {
     const account = new Account(sourceKp.publicKey(), '0');

@@ -2,7 +2,6 @@
 
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env') });
-
 const fs = require('fs');
 const crypto = require('crypto');
 const express = require('express');
@@ -13,10 +12,8 @@ const { Networks } = require('@stellar/stellar-sdk');
 const { makeSoroban } = require('./soroban');
 const { verifySignedMessage } = require('./auth');
 
-const PORT = Number(process.env.PORT || 8787);
-const BLOBS_DIR = process.env.BLOBS_DIR
-  ? path.resolve(process.env.BLOBS_DIR)
-  : path.join(__dirname, 'blobs');
+const PORT = Number(process.env.P2P_PORT || 8787);
+const BLOBS_DIR = process.env.BLOBS_DIR ? path.resolve(process.env.BLOBS_DIR) : path.join(__dirname, 'blobs');
 const PUBLIC_URL = process.env.PUBLIC_URL || `http://localhost:${PORT}`;
 const CONTRACT_ID = process.env.CONTRACT_ID;
 
@@ -133,6 +130,7 @@ app.get('/blob/:cid', async (req, res) => {
 
 const server = http.createServer(app);
 const wss = new WebSocket.Server({ server, path: '/peers' });
+
 const peersByCid = new Map(); // cid -> Map<ws, url>
 
 function broadcast(obj) {
@@ -144,9 +142,7 @@ function broadcast(obj) {
 
 wss.on('connection', (ws) => {
   ws.isAlive = true;
-  ws.on('pong', () => {
-    ws.isAlive = true;
-  });
+  ws.on('pong', () => { ws.isAlive = true; });
 
   ws.on('message', (raw) => {
     let msg;
@@ -178,19 +174,13 @@ wss.on('connection', (ws) => {
 });
 
 setInterval(() => {
-  for (const ws of wss.clients) {
-    if (ws.isAlive === false) {
-      ws.terminate();
-      continue;
-    }
-    ws.isAlive = false;
-    ws.ping();
+  for (const client of wss.clients) {
+    if (client.isAlive === false) return client.terminate();
+    client.isAlive = false;
+    client.ping();
   }
 }, 30000);
 
-server.listen(PORT, () => {
-  console.log(`seed node escuchando en :${PORT}`);
-  console.log(`blobs: ${BLOBS_DIR}`);
-  console.log(`public url: ${PUBLIC_URL}`);
-  console.log(`contract: ${CONTRACT_ID}`);
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`🚀 Seed node P2P escuchando en puerto ${PORT}`);
 });
