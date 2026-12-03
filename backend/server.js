@@ -1,15 +1,12 @@
-import express from 'express';
-import cors from 'cors';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import * as StellarSdk from 'stellar-sdk';
-import multer from 'multer';
-import crypto from 'crypto';
-import fs from 'fs';
-import { verifyTransaction } from './stellarService.js';
+const express = require('express');
+const cors = require('cors');
+const path = require('path');
+const StellarSdk = require('stellar-sdk');
+const multer = require('multer');
+const crypto = require('crypto');
+const fs = require('fs');
+const { verifyTransaction } = require('./stellarService.js');
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 const uploadDir = path.join(__dirname, 'uploads');
 const dbPath = path.join(__dirname, 'metadata.json');
 
@@ -33,11 +30,10 @@ app.post('/api/upload', upload.single('file'), (req, res) => {
 
     const fileBuffer = fs.readFileSync(req.file.path);
     const hash = crypto.createHash('sha256').update(fileBuffer).digest('hex');
-    // Generar clave secreta única para este archivo
     const secretKey = crypto.randomBytes(16).toString('hex');
 
     const meta = { id: hash, originalName: req.file.originalname, path: req.file.path, date: new Date(), secretKey };
-    
+
     let db = [];
     if (fs.existsSync(dbPath)) db = JSON.parse(fs.readFileSync(dbPath));
     db.push(meta);
@@ -52,11 +48,9 @@ app.get('/api/get-key/:txHash', async (req, res) => {
 
     if (!fileHash) return res.status(400).json({ status: 'error', message: 'Falta fileHash' });
 
-    // 1. Validar en Stellar
     const result = await verifyTransaction(txHash, amount || '0.1');
     if (!result.valid) return res.status(400).json({ status: 'error', message: result.message });
 
-    // 2. Buscar clave en metadata
     const db = JSON.parse(fs.readFileSync(dbPath));
     const fileMeta = db.find(item => item.id === fileHash);
 

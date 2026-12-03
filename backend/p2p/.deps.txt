@@ -1,0 +1,2 @@
+cd ~/Stellar-Storage/backend
+npm install @stellar/stellar-sdk express ws cors dotenv
