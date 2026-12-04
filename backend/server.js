@@ -23,7 +23,9 @@ const PORT = 5000;
 
 app.use(cors());
 app.use(express.json());
-app.use(express.static(path.join(__dirname, '../frontend')));
+
+// Servir la nueva build de Vite (frontend/dist)
+app.use(express.static(path.join(__dirname, '../frontend/dist')));
 
 app.post('/api/upload', upload.single('file'), (req, res) => {
     if (!req.file) return res.status(400).send('No se subió archivo');
