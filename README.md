@@ -1,3 +1,4 @@
+
 # Stellar_Storage 🛡️📦
 
 **Decentralized and Monetizable Storage Layer on Stellar Network**
@@ -70,16 +71,9 @@ When a user requests file download, they execute a unified transaction automatic
 
 ---
 
-## 📁 Repository Structure
+## 📷 Screenshot
 
-```text
-Stellar_Storage/
-├── contracts/          # Rust smart contracts for Soroban (L1)
-├── node/               # P2P daemon for storage nodes
-├── client/             # SDK / CLI for creators and end users
-├── docs/               # Technical documentation and protocol specifications
-└── scripts/            # Deployment, testing, and diagnostic scripts
-```
+![Captura de la dApp](StellarStorage_screenshot.jpeg)
 
 ---
 
