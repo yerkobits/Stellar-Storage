@@ -17,6 +17,7 @@ pub struct AssetRegistered {
     pub author: Address,
     pub key_commitment: BytesN<32>,
     pub price_xlm: i128,
+    pub content_uri: String,
 }
 
 #[contractevent]
@@ -157,7 +158,7 @@ impl StellarStorageContract {
             asset_hash: asset_hash.clone(),
             key_commitment: key_commitment.clone(),
             price_xlm,
-            content_uri,
+            content_uri: content_uri.clone(),
             active: true,
             total_sales: 0,
         };
@@ -169,6 +170,7 @@ impl StellarStorageContract {
             author: author.clone(),
             key_commitment: key_commitment.clone(),
             price_xlm,
+            content_uri,
         }
         .publish(&env);
 
