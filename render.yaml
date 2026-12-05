@@ -1,11 +1,13 @@
-services:
-  - type: web
-    name: stellar-storage
-    env: node
-    region: ohio
-    plan: free
-    buildCommand: npm install && npm run build
-    startCommand: npm start
-    envVars:
-      - key: NODE_ENV
-        value: production
+
+   "version": "1.0.0",
+   "description": "Capa de Almacenamiento Descentralizado y Monetizable sobre Stellar Network",
+   "main": "backend/server.js",
+   "scripts": {
+     "install-all": "npm install && cd backend && npm install && cd ../frontend && npm install",
+-    "build": "cd frontend && npm run build",
++    "build": "npm install --prefix frontend && npm run build --prefix frontend",
+     "start": "node backend/server.js",
+     "test": "echo \"Error: no test specified\" && exit 1"
+   },
+   "repository": {
+     "type": "git",
