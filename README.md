@@ -1,101 +1,95 @@
 # Stellar_Storage 🛡️📦
 
-**Capa de Almacenamiento Descentralizado y Monetizable sobre Stellar Network**
+**Decentralized and Monetizable Storage Layer on Stellar Network**
 
-Stellar_Storage es una infraestructura de almacenamiento de archivos cifrados (papers, multimedia, recursos de alta valoración) impulsada por contratos inteligentes en **Soroban (L1 de Stellar)** y una red P2P de nodos independientes. Está diseñada específicamente para garantizar la remuneración justa a creadores y nodos validadores, desincentivando la piratería, los ataques Sybil y el spam malicioso mediante incentivos económicos directos en **XLM**.
-
----
-
-## 🌟 Características Principales
-
-*   **Cifrado y Privacidad:** Los archivos se almacenan en la red P2P como blobs cifrados. Cada descarga requiere una clave de descifrado individual gestionada de forma atómica.
-*   **Modelo Económico basado en XLM:** Sin tokens de utilidad intermediarios; todo el gas, stakes y repartos de donaciones se ejecutan directamente en **XLM**.
-*   **Anti-Piratería Estructural:** Las copias no autorizadas no pueden integrarse al protocolo de nodos validados, por lo que la piratería externa carece de incentivos económicos.
-*   **Resistencia a Sybil y Spam:** Integración de *Stakes* económicos obligatorios tanto para creadores como para nodos, combinados con identidades rastreables y reputación en cadena.
+Stellar_Storage is an encrypted file storage infrastructure (papers, multimedia, high-value resources) powered by smart contracts in **Soroban (Stellar L1)** and a P2P network of independent nodes. It is specifically designed to guarantee fair compensation to creators and validating nodes, discouraging piracy, Sybil attacks, and malicious spam through direct economic incentives in **XLM**.
 
 ---
 
-## 🏗️ Arquitectura del Sistema
+## 🌟 Key Features
 
-La arquitectura es un modelo híbrido optimizado:
-1.  **Capa de Consenso y Liquidación (Soroban L1):** Contratos inteligentes que gestionan los registros de autoría, identidades de nodos, los *stakes*, y la distribución automática de pagos en XLM.
-2.  **Capa P2P de Almacenamiento (Sidechain):** Red de nodos distribuidos que almacenan y sirven los bloques cifrados de los archivos.
+*   **Encryption and Privacy:** Files are stored in the P2P network as encrypted blobs. Each download requires an individual decryption key managed atomically.
+*   **XLM-Based Economic Model:** No intermediary utility tokens; all gas, stakes, and donation distributions are executed directly in **XLM**.
+*   **Structural Anti-Piracy:** Unauthorized copies cannot integrate into the validated node protocol, so external piracy lacks economic incentives.
+*   **Sybil and Spam Resistance:** Integration of mandatory economic *Stakes* for both creators and nodes, combined with traceable identities and on-chain reputation.
+
+---
+
+## 🏗️ System Architecture
+
+The architecture is an optimized hybrid model:
+1.  **Consensus and Settlement Layer (Soroban L1):** Smart contracts managing author registries, node identities, *stakes*, and automatic XLM payment distributions.
+2.  **P2P Storage Layer (Sidechain):** A network of distributed nodes that store and serve encrypted file blocks.
 
 ```
 +-------------------------------------------------------------+
-|                     Usuario / Comprador                     |
+|                      User / Buyer                           |
 +------------------------------+------------------------------+
                                |
-                        Paga en XLM (L1)
+                        Pays in XLM (L1)
                                v
 +-------------------------------------------------------------+
 |                Soroban Smart Contracts (L1)                 |
-|  - Verifica descarga    - Distribuye Donación Mínima (Nodos) |
-|  - Valida Autoría       - Envía Donación Voluntaria (Autor) |
+|  - Verifies download    - Distributes Minimum Donation (Nodes)|
+|  - Validates Authorship - Sends Voluntary Donation (Author) |
 +------------------------------+------------------------------+
                                |
-              Libera Clave de Descifrado Individual
+              Releases Individual Decryption Key
                                v
 +-------------------------------------------------------------+
-|                  Red P2P de Nodos (Storage)                 |
-|  - Sirve el archivo cifrado único                           |
-|  - Nodos activos reciben su porción de XLM al instante      |
+|                 P2P Storage Node Network                    |
+|  - Serves the single encrypted file                         |
+|  - Active nodes instantly receive their share of XLM        |
 +-------------------------------------------------------------+
 ```
 
 ---
 
-## 💰 Modelo de Negocio y Flujo de Donaciones
+## 💰 Business Model and Donation Flow
 
-Cuando un usuario solicita la descarga de un archivo, realiza una transacción unificada que se divide automáticamente en el Smart Contract:
+When a user requests file download, they execute a unified transaction automatically split by the Smart Contract:
 
-1.  **Donación Mínima Obligatoria:** Se reparte matemáticamente entre **todos los nodos que están sirviendo activamente el archivo** en ese milisegundo. Si un nodo está apagado o no posee el archivo, no recibe nada.
-2.  **Donación Voluntaria:** Va destinada íntegramente al creador del contenido como reconocimiento a su obra.
-
----
-
-## 🛡️ Mitigación de Malas Prácticas y Seguridad
-
-### 1. Ataques Sybil (Miles de nodos falsos de un mismo actor)
-*   **Garantía de Nodo (Node Stake):** Todo nodo que desee servir archivos debe bloquear un depósito en XLM en el contrato inteligente. Crear miles de nodos falsos se vuelve económicamente inviable.
-*   **Prueba de Copia Única (PoUC):** El protocolo limita y audita criptográficamente las copias que almacena cada nodo para evitar la saturación artificial de los repartos de donaciones.
-
-### 2. Spam y Archivos Maliciosos
-*   **Stake de Publicación:** El creador debe depositar un pequeño stake en XLM para subir un archivo. Si la comunidad reporta el archivo como spam masivo, el stake se confisca.
-*   **Identidad de Nodos y Slashing:** Los nodos no son anónimos; operan con una identidad verificable en la red de Stellar. Si un nodo distribuye malware, su identidad es penalizada y su *Node Stake* es confiscado (*slashing*).
-*   **Consenso de Borrado:** Si un archivo es catalogado como censurable o malicioso, los nodos dejan de servirlo de forma coordinada, haciendo que desaparezca de la red de manera orgánica.
-
-### 3. Protección contra Re-subidas Falsas
-*   El contrato inteligente de Soroban almacena el hash criptográfico y la firma digital del creador original. Es imposible que un tercero registre un archivo existente como propio.
+1.  **Mandatory Minimum Donation:** Mathematically distributed among **all nodes actively serving the file** at that exact millisecond. If a node is offline or lacks the file, it receives nothing.
+2.  **Voluntary Donation:** Goes entirely to the content creator as recognition for their work.
 
 ---
 
-## 📁 Estructura del Repositorio
+## 🛡️ Mitigation of Bad Practices and Security
+
+### 1. Sybil Attacks (Thousands of fake nodes by a single actor)
+*   **Node Stake:** Any node wishing to serve files must lock a deposit in XLM within the smart contract. Creating thousands of fake nodes becomes economically unfeasible.
+*   **Proof of Unique Copy (PoUC):** The protocol cryptographically limits and audits the copies stored by each node to prevent artificial saturation of donation shares.
+
+### 2. Spam and Malicious Files
+*   **Publication Stake:** The creator must deposit a small stake in XLM to upload a file. If the community reports the file as mass spam, the stake is confiscated.
+*   **Node Identity and Slashing:** Nodes are not anonymous; they operate with a verifiable identity on the Stellar network. If a node distributes malware, its identity is penalized, and its *Node Stake* is confiscated (*slashing*).
+*   **Deletion Consensus:** If a file is categorized as censurable or malicious, nodes stop serving it in a coordinated manner, making it organically disappear from the network.
+
+### 3. Protection Against Fake Re-uploads
+*   The Soroban smart contract stores the cryptographic hash and digital signature of the original creator. It is impossible for a third party to register an existing file as their own.
+
+---
+
+## 📁 Repository Structure
 
 ```text
 Stellar_Storage/
-├── contracts/          # Smart contracts en Rust para Soroban (L1)
-├── node/               # Daemon P2P para los nodos de almacenamiento
-├── client/             # SDK / CLI para creadores y usuarios finales
-├── docs/               # Documentación técnica y especificaciones del protocolo
-└── scripts/            # Scripts de despliegue, pruebas y diagnóstico
+├── contracts/          # Rust smart contracts for Soroban (L1)
+├── node/               # P2P daemon for storage nodes
+├── client/             # SDK / CLI for creators and end users
+├── docs/               # Technical documentation and protocol specifications
+└── scripts/            # Deployment, testing, and diagnostic scripts
 ```
 
 ---
 
-## 🚀 Sprint Actual (Instaward Diciembre 2026)
+## 🚀 Instaward Application (December Session)
 
-Este proyecto participa en el programa **Stellar Instaward - Stellar Chile Chapter** con un enfoque en la entrega de un **Soroban Access & Key Release Engine** en 30 días.
-
-* **Objetivo del Sprint:** Implementar un contrato inteligente Soroban que gestione el registro de activos y la liberación atómica de claves de descifrado tras la validación de pago en XLM, junto a un cliente CLI que permita cifrar y descifrar archivos usando la clave liberada.
-* **Entregables:**
-    1. Contrato `access_registry` desplegado en Testnet con funciones `register_asset`, `purchase_access` y eventos de emisión de clave.
-    2. CLI `stellar-storage encrypt <archivo>` y `stellar-storage decrypt <hash>`.
-    3. Flujo end-to-end: Cifrado → Pago XLM → Liberación de clave → Descifrado.
-    4. Documentación técnica actualizada y video demo de 3 minutos.
+For our application to the **Stellar Instaward - Stellar Chile Chapter** (December session), please check the dedicated application document:
+👉 **[Instaward-december.md](./Instaward-december.md)**
 
 ---
 
-## 📄 Licencia
+## 📄 License
 
-Este proyecto está bajo la licencia MIT. Consulta el archivo `LICENSE` para más detalles.
+This project is licensed under the MIT License. See the `LICENSE` file for details.

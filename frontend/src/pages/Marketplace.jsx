@@ -9,35 +9,29 @@ const Marketplace = () => {
   const [txHash, setTxHash] = useState('');
 
   useEffect(() => {
-    const loadMarketplaceItems = () => {
-      const savedLibrary = localStorage.getItem('sovereign_library_files') || localStorage.getItem('sovereign_contributions_files');
-      let loaded = [];
-      if (savedLibrary) {
-        try {
-          const parsed = JSON.parse(savedLibrary);
-          if (Array.isArray(parsed)) {
-            loaded = parsed
-              .filter((item) => {
-                const idStr = String(item.id || '');
-                const nameStr = String(item.name || item.title || '');
-                return !idStr.startsWith('mock-') && !nameStr.startsWith('mock-');
-              })
-              .map((item) => ({
-                id: String(item.id),
-                title: item.name || item.title,
-                author: item.author || 'P2P_Node',
-                price: String(item.price || '10').replace(/[\s,.]/g, ''),
-                size: String(item.size || '5000000').replace(/[\s,.]/g, ''),
-                assetHash: item.cid || item.hash || '3a2c59b8100f899a2c59b8100f8',
-                status: 'DISPONIBLE EN RED P2P',
-              }));
+    const loadMarketplaceItems = async () => {
+      try {
+        const res = await fetch('/api/marketplace');
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            const loaded = data.map((item, idx) => ({
+              id: String(item.id || idx + 1),
+              title: item.name || item.title || 'Archivo P2P',
+              author: item.author || 'P2P_Node',
+              price: String(item.price || '10').replace(/[\s,.]/g, ''),
+              size: String(item.size || '5000000').replace(/[\s,.]/g, ''),
+              assetHash: item.cid || item.hash || item.assetHash || '3a2c59b8100f899a2c59b8100f8',
+              status: 'DISPONIBLE EN RED P2P',
+            }));
+            setItems(loaded);
+            return;
           }
-        } catch (e) {
-          console.error('Error loading marketplace items:', e);
         }
+      } catch (e) {
+        console.error('Error fetching marketplace items from seed node:', e);
       }
-
-      setItems(loaded);
+      setItems([]);
     };
 
     loadMarketplaceItems();
