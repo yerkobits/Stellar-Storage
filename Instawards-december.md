@@ -36,22 +36,23 @@ The repository now includes functional modules (available in our commit history)
 Instead of attempting to build an entire decentralized storage grid from scratch, our December sprint is laser-focused on:
 * **The "Soroban Access & Key Release Engine":** A single, robust, production-grade component managing asset registration, on-chain payment verification, and secure, atomic key disclosure.
 
-### 4. Comparative Analysis: Stellar_Storage vs. Lit Protocol, Storj, and Arweave
-| Feature / Protocol | Stellar_Storage | Lit Protocol | Storj | Arweave |
-|--------------------|-----------------|--------------|-------|---------|
-| **Settlement & Gas** | Native XLM (Stellar L1) | Multi-chain / Custom nodes | Utility token / Credit cards | AR token |
-| **Key Management** | Node-backed atomic release via Stellar payment proof | Threshold cryptography (TSS) / PKPs | Centralized or decentralized gateway nodes | Permanent storage without decryption gating |
-| **Target Audience** | Creators & P2P sharers seeking direct XLM monetization on Stellar | Web3 developers needing cross-chain access control | Enterprise cloud storage replacement | Permanent archival data |
-| **Key Differentiator** | Direct Stellar integration, zero intermediary tokens, lightweight P2P file sharing with automated XLM escrow/donations. | Heavy threshold cryptography infrastructure | Traditional cloud-like S3 interface | Permanent storage (higher upfront cost) |
+### 4. Comparative Analysis: Stellar_Storage vs. Peers
+| Feature / Protocol | Stellar_Storage | Lit Protocol | Storj | Arweave | Filecoin (Saturn/Fetcher) |
+|--------------------|-----------------|--------------|-------|---------|---------------------------|
+| **Settlement & Gas** | Native XLM (Stellar L1) | Multi-chain / Custom nodes | Utility token / Credit cards | AR token | FIL (Filecoin network) |
+| **Key Management** | Node-backed atomic release via Stellar payment proof | Threshold cryptography (TSS) / PKPs | Centralized or decentralized gateway nodes | Permanent storage without decryption gating | Open / IPFS-based (requires external layers) |
+| **Target Audience** | Creators & P2P sharers seeking direct XLM monetization on Stellar | Web3 developers needing cross-chain access control | Enterprise cloud storage replacement | Permanent archival data | Large scale data & archival |
+| **Key Differentiator** | Direct Stellar integration, zero intermediary tokens, automated XLM escrow/donations. | Heavy threshold cryptography infrastructure | Traditional cloud-like S3 interface | Permanent storage (higher cost) | Massive scale, protocol-level complexity |
 
 ### 5. Stellar Chile Chapter Participation & Community Links
-- [Link to participation in Stellar Barrio / Luma event]
-- [Link to Twitter/X coverage of contributions]
+- [Speaker](https://luma.com/0fk7rtpj)
+- [Stellar Barrio](https://x.com/TellusCoop/status/2129221933652680732)
+- [Passport Builder Profile](https://demo.stellarpassport.xyz/builder/yerkobits)
 
 ---
 
 ## 🚀 December Sprint Deliverables
 
 1. **Engine:** `access_registry` contract and backend verification endpoints (`/api/marketplace`, `/api/upload`, `/api/get-key/:txHash`).
-2. **UI/UX:** A fully functional Marketplace interface integrated with Freighter wallet.
+2. **UI/UX:** A fully functional Marketplace interface integrated with Varial Wallet.
 3. **Security (TRL-4):** Security hardening of the payment-to-key communication channel, integrity checks for data, and comprehensive technical documentation for third-party developers.
