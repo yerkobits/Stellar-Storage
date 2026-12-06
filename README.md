@@ -80,7 +80,7 @@ When a user requests file download, they execute a unified transaction automatic
 ## 🚀 Instaward Application (December Session)
 
 For our application to the **Stellar Instaward - Stellar Chile Chapter** (December session), please check the dedicated application document:
-👉 **[Instaward-december.md](./Instaward-december.md)**
+👉 **[Instawards-december.md](./Instawards-december.md)**
 
 ---
 
